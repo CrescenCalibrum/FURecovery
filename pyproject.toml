@@ -1,0 +1,166 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "ful-flower-base"
+version = "0.1.0"
+description = "Flower-based federated learning/unlearning experiment base for DP prototypes and verification."
+requires-python = ">=3.10"
+dependencies = [
+  "flwr[simulation]>=1.26.1,<2.0",
+  "numpy>=1.23",
+  "pandas>=2.0",
+  "pyyaml>=6.0",
+  "scipy>=1.10",
+  "matplotlib>=3.7",
+  "tqdm>=4.66",
+  "opacus>=1.4.0",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["fulbase"]
+
+[tool.flwr.app]
+publisher = "local"
+
+[tool.flwr.app.components]
+serverapp = "fulbase.server_app:app"
+clientapp = "fulbase.client_app:app"
+
+# 这些配置都可以在运行时用 --run-config 覆盖
+[tool.flwr.app.config]
+# 基础训练
+# num-server-rounds = 5
+# fraction-train = 0.5
+# fraction-evaluate = 0.5
+# local-epochs = 1
+num-server-rounds = 100
+fraction-train = 0.5
+fraction-evaluate = 0.5
+local-epochs = 1
+learning-rate = 0.03
+batch-size = 64
+seed = 42
+server-device = "cuda:0"
+client-device = "cuda:0"
+
+# 数据和划分
+# 当前实现支持 cifar10；后续可在 fulbase/data/datasets.py 中增加 femnist、fault 等
+# partitioner: iid | dirichlet | shard
+dataset = "cifar10"
+data-root = "./data"
+download = true
+partitioner = "dirichlet"
+dirichlet-alpha = 0.5
+val-ratio = 0.2
+num-classes = 10
+
+# 模型
+model = "cifar_cnn"
+feature-dim = 128
+
+# 结果保存
+run-name = "fedavg_cifar10_base"
+results-root = "./results"
+save-every-round = true
+save-best = true
+
+# 预留：遗忘实验元信息。训练阶段不会真正遗忘，但会写入配置，方便后续复现实验。
+unlearn-operator = "none"       # none | retrain | finetune | federaser_style | your_method
+forget-client-ids = ""          # 例如 "1,3,5"
+forget-class-ids = ""           # 例如 "0,1"
+
+# 预留：DP-SGD 本地训练开关。默认关闭，先把联邦底座跑通。
+dp-sgd-enable = false
+dp-noise-multiplier = 1.0
+dp-max-grad-norm = 1.0
+dp-target-delta = 1e-5
+
+# 预留：你的 DP 类原型统计。默认先开启采集，但不加噪，便于验证管线。
+collect-prototypes = true
+prototype-layer = "feature"
+prototype-clip-norm = 10.0
+prototype-noise-multiplier = 0.0
+prototype-min-count = 1
+
+# 预留：结构化标记/验证。默认关闭。
+marker-enable = false
+marker-weight = 0.0
+marker-num-per-client = 20
+marker-margin = 2.0
+
+# 默认本地仿真。GPU 并发度通过命令行 --federation-config 覆盖更灵活。
+    # [tool.flwr.federations.local-simulation]
+    # address = ":local:"
+
+#######################################################################
+# CONFIGURATION MIGRATION NOTICE:
+#
+# What was previously called "federation config" for SuperLink
+# connections in pyproject.toml has been renamed and moved.
+#
+# These settings are now **SuperLink connection configuration**
+# and are defined in the Flower configuration file.
+#
+# The entries below are commented out intentionally and are kept
+# only as a migration reference.
+#
+# Docs: https://flower.ai/docs/framework/ref-flower-configuration.html
+#######################################################################
+
+
+#######################################################################
+# CONFIGURATION MIGRATION NOTICE:
+#
+# What was previously called "federation config" for SuperLink
+# connections in pyproject.toml has been renamed and moved.
+#
+# These settings are now **SuperLink connection configuration**
+# and are defined in the Flower configuration file.
+#
+# The entries below are commented out intentionally and are kept
+# only as a migration reference.
+#
+# Docs: https://flower.ai/docs/framework/ref-flower-configuration.html
+#######################################################################
+
+
+#######################################################################
+# CONFIGURATION MIGRATION NOTICE:
+#
+# What was previously called "federation config" for SuperLink
+# connections in pyproject.toml has been renamed and moved.
+#
+# These settings are now **SuperLink connection configuration**
+# and are defined in the Flower configuration file.
+#
+# The entries below are commented out intentionally and are kept
+# only as a migration reference.
+#
+# Docs: https://flower.ai/docs/framework/ref-flower-configuration.html
+#######################################################################
+
+
+#######################################################################
+# CONFIGURATION MIGRATION NOTICE:
+#
+# What was previously called "federation config" for SuperLink
+# connections in pyproject.toml has been renamed and moved.
+#
+# These settings are now **SuperLink connection configuration**
+# and are defined in the Flower configuration file.
+#
+# The entries below are commented out intentionally and are kept
+# only as a migration reference.
+#
+# Docs: https://flower.ai/docs/framework/ref-flower-configuration.html
+#######################################################################
+
+# [tool.flwr.federations]
+# default = "local-simulation"
+
+# [tool.flwr.federations.local-simulation]
+# options.num-supernodes = 20
+# options.client-resources-num-cpus = 2
+# options.client-resources-num-gpus = 0.2
